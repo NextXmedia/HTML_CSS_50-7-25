@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML 50 MARKS TEST</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7fc;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Fixed Navbar */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #3f038f;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 24px;
+            z-index: 1000;
+        }
+
+        /* Timer styling under the navbar */
+        .timer {
+            text-align: right;
+            font-size: 18px;
+            margin: 20px 20px;
+            position: fixed;
+            top: 30px;
+            right: 0;
+            padding: 12px 24px;
+            background-color: #3f038f;
+            color: white;
+            border-radius: 10px;
+        }
+
+        /* Center the quiz container with padding */
+        .quiz-container {
+            padding: 20px;
+            margin: 0 auto;
+            width: 70%;
+            max-width: 900px;
+            margin-top: 100px;
+            /* Space for fixed navbar */
+        }
+
+        .question-container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            padding: 15px;
+        }
+
+        .question-container p {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .question-container input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        button {
+            background-color: #3f038f;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #5e0cbe;
+        }
+
+        .result-popup,
+        .answer-page {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 30px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            z-index: 999;
+            width: 80%;
+            max-width: 500px;
+            z-index: 1111111;
+        }
+
+        .result-popup h2,
+        .answer-page h2 {
+            margin-bottom: 20px;
+        }
+
+        .answer-page p {
+            text-align: left;
+            margin: 10px 0;
+            padding: 5px;
+            background-color: #f1f1f1;
+            border-radius: 5px;
+        }
+
+        .correct-answer {
+            color: #4caf50;
+        }
+
+        .incorrect-answer {
+            color: #f44336;
+        }
+
+        .highlight {
+            background-color: #ffeb3b;
+        }
+
+        .highlight-btn {
+            background-color: #ff5722;
+        }
+
+        .form-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .form-box {
+            background-color: white;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            width: 300px;
+            /* Set fixed width for form popup */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .form-box input {
+            margin-bottom: 10px;
+            padding: 8px;
+            width: 100%;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .form-box button {
+            width: 100%;
+            padding: 10px;
+        }
+
+        .pie-chart-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 250px;
+            margin: 20px 0;
+        }
+
+        .result-info {
+            margin-bottom: 20px;
+        }
+
+        .score-percentage {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .time-taken {
+            font-size: 16px;
+            color: #555;
+        }
+
+        /* Adjusting for better positioning of the form */
+        .form-box input,
+        .form-box button {
+            margin: 5px 0;
+        }
+
+        .navbar {
+            width: 100%;
+            height: 100px;
+            background-color: #3f038f;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 100px;
+            box-sizing: border-box;
+
+        }
+
+        .navbar img {
+            height: 65%;
+        }
+
+        .navbar h1 {
+            color: white;
+        }
+
+        .navbar button {
+            background-color: white;
+            color: black;
+            font-weight: bolder;
+        }
+
+
+        @media only screen and (max-width:540px) {
+            .navbar {
+                height: 50px;
+                padding: 0 30px;
+            }
+
+            .navbar h1 {
+                font-size: 12px;
+            }
+
+            .navbar button {
+                padding: 5px 15px;
+            }
+        }
+
+        /* Scrollable Answer List */
+        .answers-list-container {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        /* Close button positioning */
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .hideBox {
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.447);
+            z-index: 11;
+            display: none;
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hideBox"></div>
+
+
+    <nav class="navbar"><img src="next-academy-logo.png" alt="">
+        <h1>HTML Test</h1> <button>50 Marks</button>
+    </nav>
+
+    <!-- Popup to collect student details -->
+    <div id="student-popup" class="form-container">
+        <div class="form-box">
+            <h2>Enter Your Details</h2>
+            <form id="student-form">
+                <input type="text" id="student-name" placeholder="Name" required>
+                <input type="text" id="student-roll" placeholder="Roll Number" required>
+                <button type="submit">Start Quiz</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quiz Section -->
+    <div class="quiz-container" style="display:none;">
+
+        <!-- timer  -->
+        <div class="timer" id="timer">Time Left: 20:00</div>
+
+        <!-- Questions Attached in Bootstrap -->
+        <div id="quiz-content"></div>
+
+        <button onclick="submitQuiz()">Submit Quiz</button>
+    </div>
+
+    <!-- Result Popup -->
+    <div id="result-popup" class="result-popup">
+        <button class="course Name"> HTML (50 MARKS)</button>
+        <h2><span id="student-name-result"></span></h2>
+        <div class="result-info">
+            <p id="result-msg"></p>
+            <p class="score-percentage" id="score-percentage"></p>
+            <p class="time-taken" id="time-taken"></p>
+        </div>
+        <div class="pie-chart-container">
+            <canvas id="result-pie-chart"></canvas>
+        </div>
+        <button id="show-answers-btn" onclick="showAnswers()">Show Correct Answers</button>
+    </div>
+
+    <!-- Answer Review Page -->
+    <div id="answer-page" class="answer-page">
+        <button class="close-btn" onclick="closeAnswers()">Close</button>
+        <h2>Correct Answers</h2>
+        <div id="answers-list" class="answers-list-container"></div>
+    </div>
+
+
+    <script>
+        // Timer Setup
+        let timeLeft = 20 * 60; // 20 minutes in seconds
+        let timer;
+        let startTime;
+
+        function startTimer() {
+            startTime = Date.now();
+            timer = setInterval(() => {
+                timeLeft--;
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                document.getElementById("timer").textContent = `Time Left: ${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    alert("Time's up!");
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        // Dynamic Quiz Content
+        const questions = [
+  {
+    "question": "Which HTML tag is used to define a paragraph?",
+    "options": ["&lt;h1&gt;", "&lt;p&gt;", "&lt;div&gt;", "&lt;span&gt;"],
+    "correct": 1
+  },
+  {
+    "question": "Which HTML tag is used for the largest heading?",
+    "options": ["&lt;h6&gt;", "&lt;h1&gt;", "&lt;h4&gt;", "&lt;h2&gt;"],
+    "correct": 1
+  },
+  {
+    "question": "Which tag is used to insert an image?",
+    "options": ["&lt;img&gt;", "&lt;image&gt;", "&lt;src&gt;", "&lt;pic&gt;"],
+    "correct": 0
+  },
+  {
+    "question": "Which tag is used to create a hyperlink?",
+    "options": ["&lt;a&gt;", "&lt;link&gt;", "&lt;href&gt;", "&lt;nav&gt;"],
+    "correct": 0
+  },
+  {
+    "question": "Which HTML tag is used to make text bold?",
+    "options": ["&lt;b&gt;", "&lt;strong&gt;", "&lt;bold&gt;", "&lt;em&gt;"],
+    "correct": 0
+  },
+  {
+    "question": "Which tag creates a line break?",
+    "options": ["&lt;br&gt;", "&lt;lb&gt;", "&lt;break&gt;", "&lt;newline&gt;"],
+    "correct": 0
+  },
+  {
+    "question": "Which tag is used to create an unordered list?",
+    "options": ["&lt;ul&gt;", "&lt;ol&gt;", "&lt;li&gt;", "&lt;list&gt;"],
+    "correct": 0
+  },
+  {
+    "question": "What does CSS stand for?",
+    "options": ["Colorful Style Sheets", "Computer Style Sheets", "Cascading Style Sheets", "Creative Style Sheets"],
+    "correct": 2
+  },
+  {
+    "question": "Which property is used to change text color in CSS?",
+    "options": ["font-color", "color", "text-color", "foreground"],
+    "correct": 1
+  },
+  {
+    "question": "Which CSS property is used to change the background color?",
+    "options": ["background", "bgcolor", "background-color", "color-background"],
+    "correct": 2
+  },
+  {
+    "question": "Which tag is used to define a form in HTML?",
+    "options": ["&lt;form&gt;", "&lt;input&gt;", "&lt;textarea&gt;", "&lt;submit&gt;"],
+    "correct": 0
+  },
+  {
+    "question": "Which tag is used to input text in a form?",
+    "options": ["&lt;text&gt;", "&lt;input&gt;", "&lt;form&gt;", "&lt;textarea&gt;"],
+    "correct": 1
+  },
+  {
+    "question": "What is the correct way to comment in HTML?",
+    "options": ["// comment", "# comment", "&lt;!-- comment --&gt;", "&lt;comment&gt;"],
+    "correct": 2
+  },
+  {
+    "question": "Which HTML element defines the title of a document?",
+    "options": ["&lt;meta&gt;", "&lt;title&gt;", "&lt;head&gt;", "&lt;h1&gt;"],
+    "correct": 1
+  },
+  {
+    "question": "Where is the CSS code written inside HTML?",
+    "options": ["&lt;css&gt;", "&lt;head&gt;", "&lt;style&gt;", "&lt;script&gt;"],
+    "correct": 2
+  },
+  {
+    "question": "How do you write an ID selector in CSS?",
+    "options": ["#id", ".id", "id", "@id"],
+    "correct": 0
+  },
+  {
+    "question": "How do you write a class selector in CSS?",
+    "options": [".classname", "#classname", "*classname", "classname"],
+    "correct": 0
+  },
+  {
+    "question": "Which property sets the size of the text?",
+    "options": ["font-size", "text-size", "size", "font"],
+    "correct": 0
+  },
+  {
+    "question": "Which property is used to make text italic?",
+    "options": ["font-italic", "font-style", "text-style", "style"],
+    "correct": 1
+  },
+  {
+    "question": "Which tag defines a list item?",
+    "options": ["&lt;ul&gt;", "&lt;li&gt;", "&lt;list&gt;", "&lt;ol&gt;"],
+    "correct": 1
+  },
+  {
+    "question": "How do you make a comment in CSS?",
+    "options": ["// comment", "/* comment */", "# comment", "&lt;!-- comment --&gt;"],
+    "correct": 1
+  },
+  {
+    "question": "Which tag is used to define the body of the HTML document?",
+    "options": ["&lt;main&gt;", "&lt;body&gt;", "&lt;content&gt;", "&lt;html&gt;"],
+    "correct": 1
+  },
+  {
+    "question": "Which tag is used to display preformatted text?",
+    "options": ["&lt;text&gt;", "&lt;code&gt;", "&lt;pre&gt;", "&lt;p&gt;"],
+    "correct": 2
+  },
+  {
+    "question": "Which CSS property controls the space between elements?",
+    "options": ["padding", "spacing", "margin", "border"],
+    "correct": 2
+  },
+  {
+    "question": "Which property adds space inside an element?",
+    "options": ["margin", "padding", "border", "space"],
+    "correct": 1
+  },
+  {
+    "question": "What is the default display of a &lt;div&gt; element?",
+    "options": ["inline", "block", "flex", "grid"],
+    "correct": 1
+  },
+  {
+    "question": "Which property sets a border around an element?",
+    "options": ["outline", "line", "border", "box"],
+    "correct": 2
+  },
+  {
+    "question": "Which HTML tag defines emphasized text?",
+    "options": ["&lt;i&gt;", "&lt;strong&gt;", "&lt;em&gt;", "&lt;bold&gt;"],
+    "correct": 2
+  },
+  {
+    "question": "Which tag groups elements together in HTML?",
+    "options": ["&lt;section&gt;", "&lt;group&gt;", "&lt;div&gt;", "&lt;main&gt;"],
+    "correct": 2
+  },
+  {
+    "question": "Which HTML tag is used to define a heading?",
+    "options": ["&lt;head&gt;", "&lt;h1&gt;", "&lt;title&gt;", "&lt;header&gt;"],
+    "correct": 1
+  },
+  {
+    "question": "Which HTML tag is used to define a checkbox?",
+    "options": ["&lt;input type='checkbox'&gt;", "&lt;checkbox&gt;", "&lt;check&gt;", "&lt;input checkbox&gt;"],
+    "correct": 0
+  },
+  {
+    "question": "Which HTML tag is used to define a dropdown?",
+    "options": ["&lt;list&gt;", "&lt;select&gt;", "&lt;dropdown&gt;", "&lt;options&gt;"],
+    "correct": 1
+  },
+  {
+    "question": "Which CSS unit is relative to the parent element?",
+    "options": ["px", "em", "%", "cm"],
+    "correct": 2
+  },
+  {
+    "question": "What tag is used to add a horizontal line?",
+    "options": ["&lt;line&gt;", "&lt;hr&gt;", "&lt;hl&gt;", "&lt;br&gt;"],
+    "correct": 1
+  },
+  {
+    "question": "Which property is used to align text to the center?",
+    "options": ["align", "text-center", "text-align", "text-placement"],
+    "correct": 2
+  },
+  {
+    "question": "Which tag is used to insert a video in HTML5?",
+    "options": ["&lt;media&gt;", "&lt;movie&gt;", "&lt;video&gt;", "&lt;vid&gt;"],
+    "correct": 2
+  },
+  {
+    "question": "Which HTML5 tag is used to play audio?",
+    "options": ["&lt;audio&gt;", "&lt;sound&gt;", "&lt;play&gt;", "&lt;music&gt;"],
+    "correct": 0
+  },
+  {
+    "question": "Which HTML attribute specifies an image path?",
+    "options": ["href", "alt", "src", "path"],
+    "correct": 2
+  },
+  {
+    "question": "What tag is used to define the metadata of an HTML document?",
+    "options": ["&lt;meta&gt;", "&lt;head&gt;", "&lt;link&gt;", "&lt;info&gt;"],
+    "correct": 0
+  },
+  {
+    "question": "Which property changes the typeface in CSS?",
+    "options": ["text-style", "font-family", "font-type", "typeface"],
+    "correct": 1
+  },
+  {
+    "question": "Which property is used to make text underlined in CSS?",
+    "options": ["text-decoration", "font-style", "underline", "text-style"],
+    "correct": 0
+  },
+  {
+    "question": "Which property makes an element invisible but still takes up space?",
+    "options": ["display: none", "visibility: hidden", "opacity: 0", "hidden: true"],
+    "correct": 1
+  },
+  {
+    "question": "Which HTML tag defines a clickable button?",
+    "options": ["&lt;button&gt;", "&lt;input&gt;", "&lt;click&gt;", "&lt;a&gt;"],
+    "correct": 0
+  },
+  {
+    "question": "What is the correct way to link an external CSS file?",
+    "options": ["&lt;style src='style.css'&gt;", "&lt;link rel='stylesheet' href='style.css'&gt;", "&lt;css link='style.css'&gt;", "&lt;import css='style.css'&gt;"],
+    "correct": 1
+  },
+  {
+    "question": "Which tag defines a navigation link section?",
+    "options": ["&lt;nav&gt;", "&lt;navbar&gt;", "&lt;menu&gt;", "&lt;link&gt;"],
+    "correct": 0
+  },
+  {
+    "question": "Which CSS property sets the height of an element?",
+    "options": ["line-height", "element-height", "height", "block-size"],
+    "correct": 2
+  },
+  {
+    "question": "Which property is used to add shadow to text in CSS?",
+    "options": ["box-shadow", "text-shadow", "shadow-text", "font-shadow"],
+    "correct": 1
+  },
+  {
+    "question": "Which HTML tag defines a Divistion in a document?",
+    "options": ["&lt;div&gt;", "&lt;section&gt;", "&lt;part&gt;", "&lt;area&gt;"],
+    "correct": 0
+  },
+   {
+    "question": "Which HTML tag is used to display an image?",
+    "options": ["&lt;image&gt;", "&lt;src&gt;", "&lt;img&gt;", "&lt;pic&gt;"],
+    "correct": 2
+  },
+  {
+    "question": "Which HTML tag is used to add a title shown in the browser tab?",
+    "options": ["&lt;head&gt;", "&lt;meta&gt;", "&lt;title&gt;", "&lt;h1&gt;"],
+    "correct": 2
+  }
+]
+;
+
+        // Load Quiz Again
+        function loadQuiz() {
+            const quizContent = document.getElementById("quiz-content");
+            quizContent.innerHTML = ""; // Clear previous questions
+            questions.forEach((q, index) => {
+                let questionHTML = `
+                    <div class="question-container">
+                        <p>${index + 1}. ${q.question}</p>
+                        ${q.options.map((option, i) =>
+                    `<input type="radio" name="q${index}" value="${i}" id="q${index}-opt${i}"> 
+                            <label for="q${index}-opt${i}">${option}</label><br>`).join('')}
+                    </div>`;
+                quizContent.innerHTML += questionHTML;
+            });
+        }
+
+        let answers = [];
+
+        function submitQuiz() {
+            const button = document.getElementById("show-answers-btn");
+            button.disabled = true;
+            button.innerText = "Please wait...";
+
+            // Re-enable after 60 seconds (60000 ms)
+            setTimeout(() => {
+                button.disabled = false;
+                button.innerText = "Show Answers";
+            }, 60000);
+
+            clearInterval(timer);
+            let score = 0;
+            answers = [];
+            questions.forEach((q, index) => {
+                const selectedAnswer = document.querySelector(`input[name="q${index}"]:checked`);
+                const correctAnswer = q.correct;
+                const userAnswer = selectedAnswer ? parseInt(selectedAnswer.value) : null;
+                let hiddenBox = document.querySelector('.hideBox');
+
+                hiddenBox.style.display = "flex";
+                answers.push({
+                    question: q.question,
+                    options: q.options,
+                    correctAnswer: q.options[correctAnswer],
+                    selectedAnswer: userAnswer !== null ? q.options[userAnswer] : 'None',
+                    isCorrect: userAnswer === correctAnswer
+                });
+                if (userAnswer === correctAnswer) score++;
+
+            });
+
+            const totalQuestions = questions.length;
+            const percentage = Math.round((score / totalQuestions) * 100);
+
+            // Calculate the time taken in minutes and seconds
+            const elapsedTimeInSeconds = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsedTimeInSeconds / 60);
+            const seconds = elapsedTimeInSeconds % 60;
+
+            // Displaying results
+            document.getElementById("student-name-result").textContent = document.getElementById("student-name").value;
+            document.getElementById("result-msg").textContent = `You answered ${score} out of ${totalQuestions} questions correctly.`;
+            document.getElementById("score-percentage").textContent = `Your score: ${percentage}%`;
+            document.getElementById("time-taken").textContent = `Time taken: ${minutes} minutes ${seconds} seconds`;
+
+            // Displaying the Pie Chart
+            const ctx = document.getElementById('result-pie-chart').getContext('2d');
+            const resultPieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Correct', 'Incorrect'],
+                    datasets: [{
+                        label: 'Quiz Result',
+                        data: [score, totalQuestions - score],
+                        backgroundColor: ['#4caf50', '#f44336'],
+                    }]
+                }
+            });
+
+            // Show the result popup
+            document.getElementById("result-popup").style.display = 'block';
+        }
+
+        function showAnswers() {
+
+
+
+            const answersList = document.getElementById("answers-list");
+            answersList.innerHTML = '';
+            answers.forEach((answer, index) => {
+                const isCorrectClass = answer.isCorrect ? 'correct-answer' : 'incorrect-answer';
+                answersList.innerHTML += `
+                    <p>${index + 1}. ${answer.question}
+                        <br><strong>Correct Answer:</strong> <span class="${isCorrectClass}">${answer.correctAnswer}</span>
+                        <br><strong>Your Answer:</strong> <span class="${isCorrectClass}">${answer.selectedAnswer}</span>
+                    </p>`;
+            });
+            document.getElementById("answer-page").style.display = 'block';
+
+
+        }
+
+        function closeAnswers() {
+            document.getElementById("answer-page").style.display = 'none';
+        }
+
+        // Show student form popup at the start
+        document.getElementById("student-popup").style.display = 'block';
+
+        // Start the quiz when student form is submitted
+        document.getElementById("student-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+            document.getElementById("student-popup").style.display = 'none';
+            document.querySelector(".quiz-container").style.display = 'block';
+            startTimer();
+            loadQuiz();
+        });
+
+
+    </script>
+    <script>
+        // Disable right-click
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        // Block keys like F12, Ctrl+Shift+I, etc.
+        document.addEventListener('keydown', (e) => {
+            if (
+                e.key === "F12" || // Dev tools
+                (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "i") || // Ctrl+Shift+I
+                (e.ctrlKey && e.key.toLowerCase() === "u") // View Source
+            ) {
+                e.preventDefault();
+            }
+        });
+    </script>
+
+</body>
+
+</html>
